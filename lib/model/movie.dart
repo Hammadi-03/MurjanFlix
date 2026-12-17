@@ -1,109 +1,79 @@
-// To parse this JSON data, do
-//
-//     final moive = moiveFromJson(jsonString);
+// Unified Movie model used across the app
 
-import 'dart:convert';
+class Movie {
+  final int id;
+  final String title;
+  final String originalTitle;
+  final String originalLanguage;
+  final String overview;
+  final String? posterPath;
+  final String? backdropPath;
+  final double voteAverage;
+  final int voteCount;
+  final double popularity;
+  final String? releaseDate;
+  final bool adult;
+  final bool video;
+  final List<int> genreIds;
 
-Moive moiveFromJson(String str) => Moive.fromJson(json.decode(str));
+  const Movie({
+    required this.id,
+    required this.title,
+    required this.originalTitle,
+    required this.originalLanguage,
+    required this.overview,
+    this.posterPath,
+    this.backdropPath,
+    required this.voteAverage,
+    required this.voteCount,
+    required this.popularity,
+    this.releaseDate,
+    required this.adult,
+    required this.video,
+    required this.genreIds,
+  });
 
-String moiveToJson(Moive data) => json.encode(data.toJson());
-
-class Moive {
-    final int page;
-    final List<Result> results;
-    final int totalPages;
-    final int totalResults;
-
-    Moive({
-        required this.page,
-        required this.results,
-        required this.totalPages,
-        required this.totalResults,
-    });
-
-    factory Moive.fromJson(Map<String, dynamic> json) => Moive(
-        page: json["page"],
-        results: List<Result>.from(json["results"].map((x) => Result.fromJson(x))),
-        totalPages: json["total_pages"],
-        totalResults: json["total_results"],
+  factory Movie.fromJson(Map<String, dynamic> json) {
+    return Movie(
+      id: json['id'] as int,
+      title: json['title'] as String? ?? '',
+      originalTitle: json['original_title'] as String? ?? '',
+      originalLanguage: json['original_language'] as String? ?? '',
+      overview: json['overview'] as String? ?? '',
+      posterPath: json['poster_path'] as String?,
+      backdropPath: json['backdrop_path'] as String?,
+      voteAverage: (json['vote_average'] as num?)?.toDouble() ?? 0.0,
+      voteCount: (json['vote_count'] as num?)?.toInt() ?? 0,
+      popularity: (json['popularity'] as num?)?.toDouble() ?? 0.0,
+      releaseDate: json['release_date'] as String?,
+      adult: json['adult'] as bool? ?? false,
+      video: json['video'] as bool? ?? false,
+      genreIds: (json['genre_ids'] as List<dynamic>?)
+              ?.map((e) => e as int)
+              .toList() ??
+          [],
     );
+  }
 
-    Map<String, dynamic> toJson() => {
-        "page": page,
-        "results": List<dynamic>.from(results.map((x) => x.toJson())),
-        "total_pages": totalPages,
-        "total_results": totalResults,
-    };
-}
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'title': title,
+        'original_title': originalTitle,
+        'original_language': originalLanguage,
+        'overview': overview,
+        'poster_path': posterPath,
+        'backdrop_path': backdropPath,
+        'vote_average': voteAverage,
+        'vote_count': voteCount,
+        'popularity': popularity,
+        'release_date': releaseDate,
+        'adult': adult,
+        'video': video,
+        'genre_ids': genreIds,
+      };
 
-class Result {
-    final bool adult;
-    final String? backdropPath;
-    final List<int> genreIds;
-    final int id;
-    final String title;
-    final String originalLanguage;
-    final String originalTitle;
-    final String overview;
-    final double popularity;
-    final String posterPath;
-    final DateTime releaseDate;
-    final bool softcore;
-    final bool video;
-    final double voteAverage;
-    final int voteCount;
-
-    Result({
-        required this.adult,
-        required this.backdropPath,
-        required this.genreIds,
-        required this.id,
-        required this.title,
-        required this.originalLanguage,
-        required this.originalTitle,
-        required this.overview,
-        required this.popularity,
-        required this.posterPath,
-        required this.releaseDate,
-        required this.softcore,
-        required this.video,
-        required this.voteAverage,
-        required this.voteCount,
-    });
-
-    factory Result.fromJson(Map<String, dynamic> json) => Result(
-        adult: json["adult"],
-        backdropPath: json["backdrop_path"],
-        genreIds: List<int>.from(json["genre_ids"].map((x) => x)),
-        id: json["id"],
-        title: json["title"],
-        originalLanguage: json["original_language"],
-        originalTitle: json["original_title"],
-        overview: json["overview"],
-        popularity: json["popularity"]?.toDouble(),
-        posterPath: json["poster_path"],
-        releaseDate: DateTime.parse(json["release_date"]),
-        softcore: json["softcore"],
-        video: json["video"],
-        voteAverage: json["vote_average"]?.toDouble(),
-        voteCount: json["vote_count"],
-    );
-
-    Map<String, dynamic> toJson() => {
-        "adult": adult,
-        "backdrop_path": backdropPath,
-        "genre_ids": List<dynamic>.from(genreIds.map((x) => x)),
-        "id": id,
-        "title": title,
-        "original_language": originalLanguage,
-        "original_title": originalTitle,
-        "overview": overview,
-        "popularity": popularity,
-        "poster_path": posterPath,
-        "release_date": "${releaseDate.year.toString().padLeft(4, '0')}-${releaseDate.month.toString().padLeft(2, '0')}-${releaseDate.day.toString().padLeft(2, '0')}",
-        "softcore": softcore,
-        "video": video,
-        "vote_average": voteAverage,
-        "vote_count": voteCount,
-    };
+  String get releaseYear {
+    if (releaseDate == null || releaseDate!.length < 4) return '';
+    return releaseDate!.substring(0, 4);
+  }
 }

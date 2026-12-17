@@ -1,81 +1,69 @@
-// To parse this JSON data, do
-//
-//     final movieVideos = movieVideosFromJson(jsonString);
+class MovieVideo {
+  final String id;
+  final String key;
+  final String name;
+  final String site;
+  final String type;
+  final bool official;
+  final String iso6391;
+  final String iso31661;
+  final int size;
+  final String? publishedAt;
 
-import 'dart:convert';
+  const MovieVideo({
+    required this.id,
+    required this.key,
+    required this.name,
+    required this.site,
+    required this.type,
+    required this.official,
+    required this.iso6391,
+    required this.iso31661,
+    required this.size,
+    this.publishedAt,
+  });
 
-MovieVideos movieVideosFromJson(String str) => MovieVideos.fromJson(json.decode(str));
+  factory MovieVideo.fromJson(Map<String, dynamic> json) => MovieVideo(
+        id: json['id'] as String,
+        key: json['key'] as String,
+        name: json['name'] as String,
+        site: json['site'] as String,
+        type: json['type'] as String,
+        official: json['official'] as bool? ?? false,
+        iso6391: json['iso_639_1'] as String? ?? '',
+        iso31661: json['iso_3166_1'] as String? ?? '',
+        size: json['size'] as int? ?? 0,
+        publishedAt: json['published_at'] as String?,
+      );
 
-String movieVideosToJson(MovieVideos data) => json.encode(data.toJson());
-
-class MovieVideos {
-    final int id;
-    final List<Result> results;
-
-    MovieVideos({
-        required this.id,
-        required this.results,
-    });
-
-    factory MovieVideos.fromJson(Map<String, dynamic> json) => MovieVideos(
-        id: json["id"],
-        results: List<Result>.from(json["results"].map((x) => Result.fromJson(x))),
-    );
-
-    Map<String, dynamic> toJson() => {
-        "id": id,
-        "results": List<dynamic>.from(results.map((x) => x.toJson())),
-    };
+  bool get isYoutube => site.toLowerCase() == 'youtube';
+  bool get isTrailer => type.toLowerCase() == 'trailer';
 }
 
-class Result {
-    final String iso6391;
-    final String iso31661;
-    final String name;
-    final String key;
-    final String site;
-    final int size;
-    final String type;
-    final bool official;
-    final String id;
-    final DateTime publishedAt;
+class MovieVideosResponse {
+  final int id;
+  final List<MovieVideo> results;
 
-    Result({
-        required this.iso6391,
-        required this.iso31661,
-        required this.name,
-        required this.key,
-        required this.site,
-        required this.size,
-        required this.type,
-        required this.official,
-        required this.id,
-        required this.publishedAt,
-    });
+  const MovieVideosResponse({required this.id, required this.results});
 
-    factory Result.fromJson(Map<String, dynamic> json) => Result(
-        iso6391: json["iso_639_1"],
-        iso31661: json["iso_3166_1"],
-        name: json["name"],
-        key: json["key"],
-        site: json["site"],
-        size: json["size"],
-        type: json["type"],
-        official: json["official"],
-        id: json["id"],
-        publishedAt: DateTime.parse(json["published_at"]),
-    );
+  factory MovieVideosResponse.fromJson(Map<String, dynamic> json) =>
+      MovieVideosResponse(
+        id: json['id'] as int,
+        results: (json['results'] as List<dynamic>?)
+                ?.map((e) => MovieVideo.fromJson(e as Map<String, dynamic>))
+                .toList() ??
+            [],
+      );
 
-    Map<String, dynamic> toJson() => {
-        "iso_639_1": iso6391,
-        "iso_3166_1": iso31661,
-        "name": name,
-        "key": key,
-        "site": site,
-        "size": size,
-        "type": type,
-        "official": official,
-        "id": id,
-        "published_at": publishedAt.toIso8601String(),
-    };
+  MovieVideo? get trailer {
+    try {
+      return results.firstWhere((v) => v.isYoutube && v.isTrailer && v.official);
+    } catch (_) {
+      try {
+        return results.firstWhere((v) => v.isYoutube && v.isTrailer);
+      } catch (_) {
+        return results.isNotEmpty ? results.first : null;
+      }
+    }
+  }
 }
