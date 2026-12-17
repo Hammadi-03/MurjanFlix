@@ -1,0 +1,15 @@
+[build]
+  command = "bash netlify-build.sh"
+  publish = "build/web"
+
+# Single-page app: send unknown routes to index.html so go_router can handle them
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+# The Flutter web app ships TMDB credentials to the browser in its bundled .env
+# asset (the app calls TMDB directly from the client), so they are expected in
+# the build output. Skip secret scanning for these two keys only.
+[build.environment]
+  SECRETS_SCAN_OMIT_KEYS = "TMDB_API_KEY,TMDB_READ_ACCESS_TOKEN"
